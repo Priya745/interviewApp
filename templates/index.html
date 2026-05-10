@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Resume Interview Generator</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <style>
+
+        body {
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .title {
+            font-weight: bold;
+            color: #0d6efd;
+        }
+
+        .question-card {
+            border-left: 5px solid #0d6efd;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .tips-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .resource-link {
+            text-decoration: none;
+            display: block;
+            margin-bottom: 8px;
+            color: #0d6efd;
+        }
+
+        .resource-link:hover {
+            text-decoration: underline;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            font-family: Arial, sans-serif;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container main-container">
+
+    <!-- ========================= -->
+    <!-- HEADING -->
+    <!-- ========================= -->
+
+    <div class="text-center mb-4">
+
+        <h1 class="title">
+            AI Resume Interview Question Generator
+        </h1>
+
+        <p class="text-muted">
+            Upload your resume and get AI-generated interview questions,
+            preparation tips, and learning resources.
+        </p>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- FORM -->
+    <!-- ========================= -->
+
+    <div class="card card-custom p-4">
+
+        <form
+            method="POST"
+            enctype="multipart/form-data">
+
+            <!-- Resume Upload -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Upload Resume (PDF)
+                </label>
+
+                <input
+                    type="file"
+                    name="resume"
+                    class="form-control"
+                    accept=".pdf"
+                    required>
+
+            </div>
+
+            <!-- Focus Topics -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Focus Topics
+                </label>
+
+                <input
+                    type="text"
+                    name="focus_topics"
+                    class="form-control"
+                    placeholder="Example: Python, Flask, Machine Learning">
+
+            </div>
+
+            <!-- Avoid Topics -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Avoid Topics
+                </label>
+
+                <input
+                    type="text"
+                    name="avoid_topics"
+                    class="form-control"
+                    placeholder="Example: HTML, CSS">
+
+            </div>
+
+            <!-- Difficulty -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Difficulty Level
+                </label>
+
+                <select
+                    name="difficulty"
+                    class="form-select"
+                    required>
+
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+
+                </select>
+
+            </div>
+
+            <!-- Question Count -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Number of Questions
+                </label>
+
+                <input
+                    type="number"
+                    name="question_count"
+                    class="form-control"
+                    min="1"
+                    max="20"
+                    value="5"
+                    required>
+
+            </div>
+
+            <!-- Submit Button -->
+
+            <button
+                type="submit"
+                class="btn btn-primary w-100">
+
+                Generate Interview Questions
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- ERROR -->
+    <!-- ========================= -->
+
+    {% if error %}
+
+        <div class="alert alert-danger mt-4">
+
+            {{ error }}
+
+        </div>
+
+    {% endif %}
+
+    <!-- ========================= -->
+    <!-- QUESTIONS -->
+    <!-- ========================= -->
+
+    {% if questions_data %}
+
+        <div class="mt-5">
+
+            <h2 class="mb-4 text-center">
+                Generated Interview Questions
+            </h2>
+
+            {% for item in questions_data %}
+
+                <div class="card question-card shadow-sm p-4 mb-4">
+
+                    <!-- Question -->
+
+                    <h5>
+
+                        {{ item.question }}
+
+                    </h5>
+
+                    <!-- Toggle Button -->
+
+                    <button
+                        class="btn btn-outline-primary mt-3"
+                        onclick="toggleTips('tips{{ loop.index }}')">
+
+                        Show Preparation Tips & Resources
+
+                    </button>
+
+                    <!-- Hidden Content -->
+
+                    <div
+                        id="tips{{ loop.index }}"
+                        style="display:none;">
+
+                        <!-- Preparation Tips -->
+
+                        <div class="tips-box">
+
+                            <h6 class="mb-3">
+
+                                Preparation Tips
+
+                            </h6>
+
+                            <pre>{{ item.tips }}</pre>
+
+                        </div>
+
+                        <!-- Resources -->
+
+                        <div class="mt-4">
+
+                            <h6>
+
+                                Recommended Learning Resources
+
+                            </h6>
+
+                            {% if item.resources %}
+
+                                {% for resource in item.resources %}
+
+                                    <a
+                                        href="{{ resource.url }}"
+                                        target="_blank"
+                                        class="resource-link">
+
+                                        🔗 {{ resource.title }}
+
+                                    </a>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <p class="text-muted">
+
+                                    No resources found.
+
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- ========================= -->
+<!-- JAVASCRIPT -->
+<!-- ========================= -->
+
+<script>
+
+function toggleTips(id) {
+
+    const element = document.getElementById(id);
+
+    if (element.style.display === "none") {
+
+        element.style.display = "block";
+
+    } else {
+
+        element.style.display = "none";
+    }
+}
+
+</script>
+
+</body>
+</html>
